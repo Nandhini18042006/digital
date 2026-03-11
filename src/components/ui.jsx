@@ -2,10 +2,10 @@
 // ui.js — Design tokens and tiny reusable components
 
 export const FONT   = "'Outfit', sans-serif";
-export const DARK   = "#0d0d14";
+export const DARK   = "#1a0a2e";
 export const CARD   = "rgba(255,255,255,0.04)";
 export const BORDER = "rgba(255,255,255,0.08)";
-export const AUTH_BG = "linear-gradient(135deg,#0f0c29,#302b63,#24243e)";
+export const AUTH_BG = "linear-gradient(135deg,#1a0a2e,#2d1b4e,#1a0a2e)";
 
 // ── SeverityBadge ─────────────────────────────────────────────────────────────
 export function SeverityBadge({ severity }) {
@@ -182,14 +182,14 @@ export function AuthLogo({ title, subtitle }) {
         margin: "0 auto 14px", fontSize: 30, boxShadow: "0 8px 32px rgba(124,58,237,0.4)",
       }}>🛡️</div>
       <h1 className="logo-title" style={{ color: "#fff", fontSize: 28, fontWeight: 900, letterSpacing: -0.5, margin: 0 }}>{title}</h1>
-      <p className="logo-subtitle" style={{ color: "rgba(255,255,255,0.4)", fontSize: 13, marginTop: 6 }}>{subtitle}</p>
+      <p className="logo-subtitle" style={{ color: "rgba(255,255,255,0.8)", fontSize: 13, marginTop: 6 }}>{subtitle}</p>
       {/* Responsive styles */}
       <style>{`
         @media (max-width: 480px) {
           .logo-icon {
             width: 56px !important;
             height: 56px !important;
-            font-size: 24px !important;
+            fontSize: 24px !important;
             borderRadius: 16px !important;
           }
           .logo-title {
@@ -198,6 +198,143 @@ export function AuthLogo({ title, subtitle }) {
           .logo-subtitle {
             fontSize: 12px !important;
           }
+        }
+      `}</style>
+    </div>
+  );
+}
+
+// ── AlertPopup ────────────────────────────────────────────────────────────────
+export function AlertPopup({ isOpen, severity, message, details, onClose }) {
+  if (!isOpen) return null;
+
+  const bgColor = 
+    severity === "CRITICAL" ? "rgba(220,38,38,0.95)" :
+    severity === "HIGH"     ? "rgba(239,68,68,0.95)" :
+    severity === "MEDIUM"   ? "rgba(249,115,22,0.95)" :
+    "rgba(234,179,8,0.95)";
+
+  const borderColor = 
+    severity === "CRITICAL" ? "#ef4444" :
+    severity === "HIGH"     ? "#f87171" :
+    severity === "MEDIUM"   ? "#fb923c" : "#facc15";
+
+  return (
+    <div 
+      className="alert-popup-overlay"
+      onClick={onClose}
+      style={{
+        position: "fixed",
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        background: "rgba(0,0,0,0.7)",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        zIndex: 1000,
+        padding: 20,
+        animation: "fadeIn 0.2s ease-out",
+      }}
+    >
+      <div 
+        className="alert-popup-content"
+        onClick={(e) => e.stopPropagation()}
+        style={{
+          background: bgColor,
+          borderRadius: 20,
+          padding: 28,
+          maxWidth: 420,
+          width: "100%",
+          border: `2px solid ${borderColor}`,
+          boxShadow: `0 20px 60px rgba(0,0,0,0.5), 0 0 40px ${borderColor}40`,
+          animation: "slideUp 0.3s ease-out",
+        }}
+      >
+        {/* Header */}
+        <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16 }}>
+          <div style={{
+            width: 48, height: 48,
+            background: "rgba(255,255,255,0.2)",
+            borderRadius: 14,
+            display: "flex", alignItems: "center", justifyContent: "center",
+            fontSize: 26,
+          }}>
+            {severity === "CRITICAL" ? "🆘" : severity === "HIGH" ? "🚨" : severity === "MEDIUM" ? "⚠️" : "⚡"}
+          </div>
+          <div>
+            <div style={{ fontWeight: 800, fontSize: 20, color: "#fff" }}>⚠️ Harmful Content Detected</div>
+            <div style={{ fontSize: 12, color: "rgba(255,255,255,0.7)", marginTop: 2 }}>Severity: {severity}</div>
+          </div>
+        </div>
+
+        {/* Message */}
+        <div style={{ 
+          background: "rgba(0,0,0,0.2)", 
+          borderRadius: 12, 
+          padding: 14, 
+          marginBottom: 16,
+          fontSize: 14,
+          color: "#fff",
+          lineHeight: 1.5,
+        }}>
+          {message}
+        </div>
+
+        {/* Details */}
+        {details && details.length > 0 && (
+          <div style={{ marginBottom: 20 }}>
+            <div style={{ fontSize: 11, color: "rgba(255,255,255,0.6)", marginBottom: 8, fontWeight: 600, textTransform: "uppercase", letterSpacing: 0.5 }}>
+              Detection Details
+            </div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+              {details.map((detail, i) => (
+                <span key={i} style={{ 
+                  background: "rgba(255,255,255,0.15)", 
+                  borderRadius: 8, 
+                  padding: "6px 12px", 
+                  fontSize: 12,
+                  color: "#fff",
+                }}>
+                  {detail}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Action button */}
+        <button
+          onClick={onClose}
+          style={{
+            width: "100%",
+            padding: 14,
+            background: "rgba(255,255,255,0.2)",
+            border: "1px solid rgba(255,255,255,0.3)",
+            borderRadius: 12,
+            color: "#fff",
+            fontSize: 15,
+            fontWeight: 700,
+            cursor: "pointer",
+            transition: "all 0.2s",
+          }}
+          onMouseOver={(e) => e.target.style.background = "rgba(255,255,255,0.3)"}
+          onMouseOut={(e) => e.target.style.background = "rgba(255,255,255,0.2)"}
+        >
+          I Understand
+        </button>
+      </div>
+
+      {/* Animation styles */}
+      <style>{`
+        @keyframes fadeIn {
+          from { opacity: 0; }
+          to { opacity: 1; }
+        }
+        @keyframes slideUp {
+          from { transform: translateY(20px); opacity: 0; }
+          to { transform: translateY(0); opacity: 1; }
         }
       `}</style>
     </div>
